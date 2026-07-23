@@ -1,0 +1,245 @@
+<div class="min-h-screen bg-[var(--md-sys-color-background)] text-[var(--md-sys-color-on-background)]">
+
+  <!-- Mobile Sidebar Overlay -->
+  @if (isMobile() && sidebarOpen()) {
+    <div
+      class="fixed inset-0 bg-black/50 z-sidebar backdrop-blur-sm transition-opacity"
+      (click)="closeSidebar()"
+      aria-hidden="true">
+    </div>
+  }
+
+  <!-- ─── Sidebar ───────────────────────────────────────────────────── -->
+  <aside
+    class="fixed top-0 left-0 h-full z-sidebar flex flex-col
+           bg-[var(--md-sys-color-surface-container-low)]
+           border-r border-[var(--md-sys-color-outline-variant)]
+           transition-all duration-300 ease-in-out"
+    [class]="(isMobile()
+      ? (sidebarOpen() ? 'translate-x-0 w-72' : '-translate-x-full w-72')
+      : (sidebarCollapsed() ? 'w-[72px]' : 'w-72')
+    ) + ' shadow-elevation-2'">
+
+    <!-- Logo -->
+    <div class="flex items-center h-16 px-4 border-b border-[var(--md-sys-color-outline-variant)]">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="flex-shrink-0 w-9 h-9 rounded-lg bg-primary-800 flex items-center justify-center">
+          <span class="material-icons-round text-white text-xl">car_repair</span>
+        </div>
+        @if (!sidebarCollapsed() || isMobile()) {
+          <div class="min-w-0">
+            <p class="text-title-medium text-[var(--md-sys-color-on-surface)] font-semibold truncate">
+              GarageMS
+            </p>
+            <p class="text-label-small text-[var(--md-sys-color-on-surface-variant)] truncate">
+              Management System
+            </p>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="flex-1 overflow-y-auto py-3 px-2" aria-label="Main navigation">
+      @for (item of visibleNavItems(); track item.route) {
+        @if (!item.children) {
+          <!-- Simple Nav Item -->
+          <a
+            [routerLink]="item.route"
+            routerLinkActive="bg-primary-50 text-primary-800 dark:bg-primary-900/30 dark:text-primary-200"
+            [routerLinkActiveOptions]="{ exact: item.route === '/dashboard' }"
+            class="flex items-center gap-3 px-3 py-2.5 rounded-lg mb-0.5
+                   text-[var(--md-sys-color-on-surface-variant)]
+                   hover:bg-[var(--md-sys-color-surface-container)]
+                   hover:text-[var(--md-sys-color-on-surface)]
+                   transition-colors duration-150 group"
+            [title]="sidebarCollapsed() && !isMobile() ? item.label : ''"
+            (click)="isMobile() && closeSidebar()">
+            <span class="material-icons-round text-xl flex-shrink-0">{{ item.icon }}</span>
+            @if (!sidebarCollapsed() || isMobile()) {
+              <span class="text-body-medium font-medium truncate flex-1">{{ item.label }}</span>
+              @if (item.badge) {
+                <span class="badge badge-error text-xs">{{ item.badge }}</span>
+              }
+            }
+          </a>
+        } @else {
+          <!-- Expandable Nav Item -->
+          <div class="mb-0.5">
+            <button
+              type="button"
+              class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg
+                     text-[var(--md-sys-color-on-surface-variant)]
+                     hover:bg-[var(--md-sys-color-surface-container)]
+                     hover:text-[var(--md-sys-color-on-surface)]
+                     transition-colors duration-150"
+              [title]="sidebarCollapsed() && !isMobile() ? item.label : ''"
+              (click)="toggleNavItem(item.route)">
+              <span class="material-icons-round text-xl flex-shrink-0">{{ item.icon }}</span>
+              @if (!sidebarCollapsed() || isMobile()) {
+                <span class="text-body-medium font-medium truncate flex-1 text-left">{{ item.label }}</span>
+                <span class="material-icons-round text-sm transition-transform duration-200"
+                      [class.rotate-180]="isExpanded(item.route)">
+                  expand_more
+                </span>
+              }
+            </button>
+
+            @if (isExpanded(item.route) && (!sidebarCollapsed() || isMobile())) {
+              <div class="ml-9 mt-0.5 space-y-0.5">
+                @for (child of item.children; track child.route) {
+                  <a
+                    [routerLink]="child.route"
+                    routerLinkActive="bg-primary-50 text-primary-800"
+                    [routerLinkActiveOptions]="{ exact: true }"
+                    class="flex items-center gap-2 px-3 py-2 rounded-lg
+                           text-body-medium text-[var(--md-sys-color-on-surface-variant)]
+                           hover:bg-[var(--md-sys-color-surface-container)]
+                           hover:text-[var(--md-sys-color-on-surface)]
+                           transition-colors duration-150"
+                    (click)="isMobile() && closeSidebar()">
+                    <span class="material-icons-round text-base">{{ child.icon }}</span>
+                    <span class="truncate">{{ child.label }}</span>
+                  </a>
+                }
+              </div>
+            }
+          </div>
+        }
+      }
+    </nav>
+
+    <!-- Bottom Actions -->
+    @if (!sidebarCollapsed() || isMobile()) {
+      <div class="p-3 border-t border-[var(--md-sys-color-outline-variant)]">
+        <!-- User Profile -->
+        <div class="flex items-center gap-3 p-2 rounded-lg
+                    hover:bg-[var(--md-sys-color-surface-container)]
+                    cursor-pointer transition-colors duration-150">
+          <div class="w-9 h-9 rounded-full bg-primary-800 flex items-center justify-center flex-shrink-0">
+            @if (currentUser()?.avatarUrl) {
+              <img [src]="currentUser()!.avatarUrl" [alt]="userDisplayName()" class="w-full h-full rounded-full object-cover">
+            } @else {
+              <span class="text-white text-sm font-medium">
+                {{ currentUser()?.firstName?.[0] }}{{ currentUser()?.lastName?.[0] }}
+              </span>
+            }
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-label-large text-[var(--md-sys-color-on-surface)] truncate font-medium">
+              {{ userDisplayName() }}
+            </p>
+            <p class="text-label-small text-[var(--md-sys-color-on-surface-variant)] truncate">
+              {{ currentUser()?.role }}
+            </p>
+          </div>
+          <button
+            type="button"
+            class="p-1.5 rounded-full hover:bg-error-50 text-[var(--md-sys-color-on-surface-variant)]
+                   hover:text-error-700 transition-colors"
+            title="Sign out"
+            (click)="logout()">
+            <span class="material-icons-round text-base">logout</span>
+          </button>
+        </div>
+      </div>
+    }
+  </aside>
+
+  <!-- ─── Top Bar ─────────────────────────────────────────────────────── -->
+  <header
+    class="fixed top-0 right-0 z-topbar h-16 flex items-center
+           bg-[var(--md-sys-color-surface)] shadow-elevation-1
+           border-b border-[var(--md-sys-color-outline-variant)]
+           transition-all duration-300 ease-in-out"
+    [style.left]="isMobile() ? '0' : (sidebarCollapsed() ? '72px' : '280px')">
+
+    <div class="flex items-center justify-between w-full px-4 gap-4">
+      <!-- Left: Menu toggle -->
+      <button
+        type="button"
+        class="p-2 rounded-lg hover:bg-[var(--md-sys-color-surface-container)]
+               text-[var(--md-sys-color-on-surface-variant)] transition-colors"
+        (click)="toggleSidebar()"
+        aria-label="Toggle sidebar">
+        <span class="material-icons-round">{{ sidebarCollapsed() ? 'menu_open' : 'menu' }}</span>
+      </button>
+
+      <!-- Center: Global vehicle search -->
+      <div class="flex-1 max-w-md hidden sm:block">
+        <div class="relative">
+          <span class="material-icons-round absolute left-3 top-1/2 -translate-y-1/2
+                       text-[var(--md-sys-color-on-surface-variant)] text-xl">
+            search
+          </span>
+          <input
+            type="text"
+            placeholder="Search by plate number..."
+            class="w-full pl-10 pr-4 py-2 rounded-full
+                   bg-[var(--md-sys-color-surface-container)]
+                   border border-[var(--md-sys-color-outline-variant)]
+                   text-[var(--md-sys-color-on-surface)]
+                   placeholder:text-[var(--md-sys-color-on-surface-variant)]
+                   text-body-medium
+                   focus:outline-none focus:ring-2 focus:ring-primary-800
+                   transition-colors"
+            aria-label="Search vehicle by plate">
+        </div>
+      </div>
+
+      <!-- Right: Actions -->
+      <div class="flex items-center gap-1">
+
+        <!-- Dark mode toggle -->
+        <button
+          type="button"
+          class="p-2 rounded-full hover:bg-[var(--md-sys-color-surface-container)]
+                 text-[var(--md-sys-color-on-surface-variant)] transition-colors"
+          (click)="toggleDarkMode()"
+          [title]="darkMode() ? 'Switch to light mode' : 'Switch to dark mode'">
+          <span class="material-icons-round">{{ darkMode() ? 'light_mode' : 'dark_mode' }}</span>
+        </button>
+
+        <!-- Notifications -->
+        <div class="relative">
+          <button
+            type="button"
+            class="p-2 rounded-full hover:bg-[var(--md-sys-color-surface-container)]
+                   text-[var(--md-sys-color-on-surface-variant)] transition-colors"
+            (click)="toggleNotifications()"
+            aria-label="Notifications">
+            <span class="material-icons-round">notifications</span>
+            @if (unreadNotifications() > 0) {
+              <span class="absolute top-1 right-1 min-w-[18px] h-[18px] rounded-full
+                           bg-error-700 text-white text-[10px] font-bold
+                           flex items-center justify-center px-1">
+                {{ unreadNotifications() > 99 ? '99+' : unreadNotifications() }}
+              </span>
+            }
+          </button>
+        </div>
+
+        <!-- Quick Reception Button (Receptionist/Manager only) -->
+        <a
+          routerLink="/reception/new"
+          class="hidden sm:flex items-center gap-1.5 px-4 py-2 rounded-full
+                 bg-primary-800 text-white text-label-large font-medium
+                 hover:bg-primary-700 transition-colors shadow-elevation-1
+                 hover:shadow-elevation-2">
+          <span class="material-icons-round text-lg">add</span>
+          New Reception
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ─── Main Content ─────────────────────────────────────────────── -->
+  <main
+    class="transition-all duration-300 ease-in-out pt-16"
+    [style.margin-left]="isMobile() ? '0' : (sidebarCollapsed() ? '72px' : '280px')">
+    <div class="min-h-[calc(100vh-64px)] p-4 sm:p-6">
+      <router-outlet />
+    </div>
+  </main>
+
+</div>

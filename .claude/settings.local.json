@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:registry.npmjs.org)",
+      "Bash(npm run:*)",
+      "Bash(npx nest:*)",
+      "Bash(ls C:/Users/Admin/Desktop/yeats/garage/frontend/src/app/app.* echo \"---\" cat C:/Users/Admin/Desktop/yeats/garage/frontend/src/styles.scss)",
+      "Bash(ls C:/Users/Admin/Desktop/yeats/garage/frontend/*.json)",
+      "Bash(ls C:/Users/Admin/Desktop/yeats/garage/frontend/tsconfig*)",
+      "Bash(ls:*)",
+      "Bash(node_modules/.bin/ng version:*)",
+      "Bash(node_modules/.bin/ng serve:*)",
+      "Bash(node_modules/.bin/ng build:*)",
+      "Bash(npm install:*)",
+      "Bash(xargs grep:*)",
+      "Bash(grep -rn \"NotificationsGateway\\\\|WhatsAppService\" C:/Users/Admin/Desktop/yeats/garage/backend/src/modules/*/**.service.ts)",
+      "Bash(node:*)",
+      "Bash(npx playwright:*)"
+    ]
+  }
+}
